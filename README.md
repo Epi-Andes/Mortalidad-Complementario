@@ -108,32 +108,9 @@ Los RR se expresan por incrementos de 5 µg/m³ de PM2.5, 15 de PM10 y 10 de NO2
 
 ### 4. Modelos por localidad
 
-Hay un script por contaminante (bn_localidad_PM25.R, bn_localidad_PM10.R, etc.). Todos tienen la misma estructura; solo cambia el contaminante que entra al modelo. Se ejecutan completos (en RStudio, Source) y los resultados aparecen en la consola; no guardan archivos. Como la base tiene caracteres especiales (MAYORES_20AÑOS), los scripts deben abrirse con codificación UTF-8.
+Ejecute completo cada script de localidad, por ejemplo bn_localidad_PM25.R (en RStudio, Source). Los scripts tienen caracteres especiales (MAYORES_20AÑOS), así que deben abrirse con codificación UTF-8. Los resultados aparecen en la consola.
 
-Cada script hace lo siguiente:
-
-1. Lee BDFIL_LOC_2010_2024_may18_ponderado.xlsx.
-2. Divide la concentración por el mismo incremento de la serie de tiempo (5 µg/m³ para PM2.5, 15 para PM10, 10 para NO2 y el rango intercuartílico para O3, SO2 y CO). Como después la exposición se categoriza, este paso no cambia los resultados.
-3. Categoriza la exposición en dos grupos, baja y alta. El corte se escogió a partir del punto de inflexión de la curva LOESS entre la concentración y la tasa de mortalidad (Figura 18 del informe), aproximado al estadístico más cercano. Las localidades con concentración menor o igual al corte quedan en la categoría baja.
-4. Calcula los terciles del índice de pobreza multidimensional (IPM_PROMEDIO_simple): [0,0416; 0,0788], (0,0788; 0,116] y (0,116; 0,201], con 7, 6 y 6 localidades. El primero es la referencia.
-5. Ajusta los modelos binomiales negativos (MASS::glm.nb) y muestra la tabla de IRR, el AIC y los pseudo-R².
-
-| Contaminante | Punto de inflexión LOESS | Corte usado | Localidades baja / alta |
-|---|---|---|---|
-| PM2.5 | 16,2 µg/m³ | Percentil 25 (16,1) | 5 / 14 |
-| PM10 | 37,9 µg/m³ | Percentil 25 (36,6) | 5 / 14 |
-| NO2 | 30,4 µg/m³ | Mediana (30,6) | 10 / 9 |
-| O3 | 74,1 µg/m³ | Mediana (75,1) | 10 / 9 |
-| SO2 | 4,0 µg/m³ | Mínimo (3,97) | 1 / 18 |
-| CO | 936,9 µg/m³ | Mediana (913,9) | 10 / 9 |
-
-La categoría de referencia es la de concentración alta. Por eso el coeficiente de exposición se llama PM25_catbajo, NO2_catbajo, etc., y su IRR compara las localidades de concentración baja con las de concentración alta: un IRR mayor que 1 indica una tasa más alta en las localidades menos contaminadas. Para leerlo como alta frente a baja se toma el inverso (1/IRR). Con el percentil 25, PM2.5 y PM10 dejan en la categoría baja las mismas cinco localidades (Barrios Unidos, Candelaria, San Cristóbal, Santa Fe y Usaquén), por lo que sus resultados son idénticos.
-
-La Tabla 28 del informe sale de tres modelos con la misma especificación, uno por causa:
-
-```r
-glm.nb(muertes ~ male_cat + age60_cat2 + PM25_cat + TERCIPM + offset(log(MAYORES_20AÑOS)), data = bdf)
-```
+La Tabla 28 del informe sale de tres modelos, uno por causa, con la misma especificación: sexo (male_cat), edad (age60_cat2), contaminante categorizado y terciles de IPM, con log(MAYORES_20AÑOS) como offset.
 
 | Modelo | Desenlace | Columna de la Tabla 28 |
 |---|---|---|
@@ -141,6 +118,8 @@ glm.nb(muertes ~ male_cat + age60_cat2 + PM25_cat + TERCIPM + offset(log(MAYORES
 | M13 | casos_circul | Causas circulatorias |
 | M15 | casos_resp_tot | Causas respiratorias |
 
-Por cada modelo la consola muestra si convergió, el parámetro theta, la devianza sobre los grados de libertad y una tabla con el IRR de cada variable, su intervalo de confianza del 95 % (de perfil de verosimilitud, el que reporta el informe) y el valor p de Wald. Al final se imprimen el AIC de los tres modelos y los pseudo-R² de McFadden y Nagelkerke. Las filas de la Tabla 28 corresponden así: "% hombres" es male_cat, "% adultos más de 60 años" es age60_cat2, la fila del contaminante es el término catbajo y las filas de IPM son los terciles 2 y 3.
+Al final de cada script se imprimen el AIC y los pseudo-R² de McFadden y Nagelkerke de los tres modelos.
+
+El coeficiente de exposición se llama PM25_catbajo, NO2_catbajo, etc., y compara las localidades de concentración baja con las de concentración alta, que son la referencia.
 
 Los scripts traen además modelos exploratorios que no se reportan en el informe: M10 (interacción entre terciles de IPM y contaminante) y M11, M12 y M14 (estratificados por tercil de IPM). Con 19 localidades no se pueden estimar bien, y en varios estratos el script informa que el modelo no se pudo ajustar y sigue.
