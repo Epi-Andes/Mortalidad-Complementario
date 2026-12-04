@@ -1,0 +1,24 @@
+# R y RStudio
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+Rplots.pdf
+
+# Bases de datos y resultados: no se incluyen en el repositorio
+data/
+*.xlsx
+*.xls
+*.csv
+*.dta
+*.rds
+
+# Informe y documentos
+*.docx
+*.pdf
+
+# Archivos temporales y de sistema
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
