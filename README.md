@@ -1,4 +1,4 @@
-# Mortalidad y contaminación del aire en Bogotá: análisis complementarios
+# Análisis complementarios: Análisis de efectos a corto plazo de la contaminación del aire sobre la mortalidad y Análisis de efectos a largo plazo de la contaminación del aire sobre la mortalidad a nivel localidad.
 
 ## Descripción
 
